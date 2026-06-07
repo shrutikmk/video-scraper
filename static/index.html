@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Segmenter</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Video Segmenter</h1>
+
+    <section class="panel">
+      <label for="vod-url">Video Link</label>
+      <div class="row">
+        <input id="vod-url" type="url" placeholder="https://www.twitch.tv/videos/... or https://www.youtube.com/watch?v=..." />
+        <button id="search-btn" type="button">Search</button>
+      </div>
+      <p id="search-status" class="status hidden"></p>
+    </section>
+
+    <section id="preview-section" class="panel hidden">
+      <h2>Preview</h2>
+      <div class="preview-grid">
+        <img id="preview-thumb" alt="Video thumbnail" />
+        <div class="preview-meta">
+          <p id="preview-title" class="preview-title"></p>
+          <p id="preview-duration" class="preview-duration"></p>
+        </div>
+      </div>
+      <div class="embed-wrap">
+        <iframe id="preview-embed" frameborder="0" allowfullscreen scrolling="no"></iframe>
+      </div>
+    </section>
+
+    <section id="segments-section" class="panel hidden">
+      <div class="segments-header">
+        <h2>Segments</h2>
+        <button id="add-video-btn" type="button">+ Add Video</button>
+      </div>
+      <div id="segments-list"></div>
+      <p id="download-status" class="status hidden"></p>
+      <button id="download-all-btn" type="button" class="primary">Download All</button>
+      <div id="progress-list"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
