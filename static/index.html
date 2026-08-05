@@ -8,42 +8,83 @@
 </head>
 <body>
   <main class="container">
-    <h1>Video Segmenter</h1>
+    <header class="app-header">
+      <h1>Video Segmenter</h1>
+      <p class="app-subtitle">Paste YouTube, Twitch, or Twitter/X video links — one per line for bulk jobs.</p>
+    </header>
 
     <section class="panel">
-      <label for="vod-url">Video Link</label>
-      <div class="row">
-        <input id="vod-url" type="url" placeholder="https://www.twitch.tv/videos/... or https://www.youtube.com/watch?v=..." />
-        <button id="search-btn" type="button">Search</button>
+      <label for="url-input">Video links</label>
+      <textarea
+        id="url-input"
+        rows="3"
+        placeholder="https://www.youtube.com/watch?v=…&#10;https://www.twitch.tv/videos/…&#10;https://x.com/user/status/…"
+        spellcheck="false"
+      ></textarea>
+      <div class="row input-actions">
+        <button id="load-btn" type="button" class="primary compact">Load Videos</button>
+        <button id="clear-btn" type="button" class="ghost">Clear All</button>
       </div>
-      <p id="search-status" class="status hidden"></p>
+      <p id="load-status" class="status hidden"></p>
     </section>
 
-    <section id="preview-section" class="panel hidden">
-      <h2>Preview</h2>
-      <div class="preview-grid">
-        <img id="preview-thumb" alt="Video thumbnail" />
-        <div class="preview-meta">
-          <p id="preview-title" class="preview-title"></p>
-          <p id="preview-duration" class="preview-duration"></p>
+    <section class="panel" id="transcribe-panel">
+      <div class="transcribe-header">
+        <div>
+          <h2 class="panel-title">Transcribe</h2>
+          <p class="panel-copy">Upload a video or audio file for local Whisper transcription.</p>
+        </div>
+        <button id="transcribe-btn" type="button" class="primary compact">Transcribe</button>
+      </div>
+      <input id="transcribe-file-input" type="file"
+             accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.avi,.m4v,.mp3,.wav,.m4a,.flac,.ogg,.opus,.aac"
+             class="hidden" />
+      <div id="transcribe-dropzone" class="transcribe-dropzone hidden">
+        <p>Drag &amp; drop a video or audio file here, or click to browse.</p>
+      </div>
+      <div id="transcribe-progress" class="transcribe-progress hidden">
+        <p id="transcribe-progress-label" class="progress-label"></p>
+        <div class="progress-bar-wrap">
+          <div id="transcribe-progress-bar" class="progress-bar"></div>
         </div>
       </div>
-      <div class="embed-wrap">
-        <iframe id="preview-embed" frameborder="0" allowfullscreen scrolling="no"></iframe>
+      <div id="transcribe-results" class="transcribe-results hidden">
+        <p id="transcribe-results-title" class="transcribe-results-title"></p>
+        <div class="row transcribe-actions">
+          <button id="copy-transcript-btn" type="button" class="ghost compact">Copy transcript</button>
+          <button id="download-transcript-btn" type="button" class="ghost compact">Download transcript</button>
+          <button id="copy-timestamped-btn" type="button" class="ghost compact">Copy timestamped transcript</button>
+          <button id="download-timestamped-btn" type="button" class="ghost compact">Download timestamped transcript</button>
+        </div>
       </div>
+      <p id="transcribe-status" class="status hidden"></p>
     </section>
 
-    <section id="segments-section" class="panel hidden">
-      <div class="segments-header">
-        <h2>Segments</h2>
-        <button id="add-video-btn" type="button">+ Add Video</button>
+    <section id="videos-section" class="hidden">
+      <div class="videos-toolbar">
+        <h2 id="videos-count"></h2>
+        <button id="download-everything-btn" type="button" class="primary compact">Download Everything</button>
       </div>
-      <div id="segments-list"></div>
-      <p id="download-status" class="status hidden"></p>
-      <button id="download-all-btn" type="button" class="primary">Download All</button>
-      <div id="progress-list"></div>
+      <div id="video-cards"></div>
     </section>
   </main>
+
+  <div id="cookies-modal" class="modal hidden" role="dialog" aria-labelledby="cookies-modal-title" aria-modal="true">
+    <div class="modal-backdrop" data-close-cookies-modal></div>
+    <div class="modal-panel">
+      <button type="button" id="cookies-modal-close" class="modal-close" aria-label="Close">&times;</button>
+      <h2 id="cookies-modal-title">YouTube cookies required</h2>
+      <p class="modal-copy">
+        YouTube rejected the request. Export a Netscape <code>cookies.txt</code> while logged into YouTube
+        (browser extension or dev tools), then upload it here. The file is validated immediately.
+      </p>
+      <label for="cookies-file-input" class="modal-file-label">Cookies file</label>
+      <input id="cookies-file-input" type="file" accept=".txt,text/plain" />
+      <p id="cookies-upload-status" class="status hidden"></p>
+      <button type="button" id="cookies-upload-btn" class="primary">Upload and validate</button>
+    </div>
+  </div>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

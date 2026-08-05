@@ -1,7 +1,32 @@
 .venv/
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
 .DS_Store
 .env
+.env.*
+!.env.example
+
+# Browser cookie exports (auth secrets)
 *cookies*.txt
+
+# Local stack runtime state
+scripts/.video-scraper-stack/
+
+# Editor / tooling
+.cursor/
+*.swp
+*.swo
+
+# Python / build artifacts
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS
+Thumbs.db

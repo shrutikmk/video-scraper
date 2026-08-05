@@ -6,8 +6,25 @@ cd "$ROOT"
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
+# Latest yt-dlp requires Python 3.10+; prefer the newest python available.
+pick_python() {
+  for candidate in python3.14 python3.13 python3.12 python3.11 python3.10 python3; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+      if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then
+        echo "$candidate"
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+
 if [[ ! -d .venv ]]; then
-  python3 -m venv .venv
+  PYTHON_BIN="$(pick_python)" || {
+    echo "Python 3.10+ is required (yt-dlp dropped 3.9 support). Install with: brew install python"
+    exit 1
+  }
+  "$PYTHON_BIN" -m venv .venv
 fi
 
 source .venv/bin/activate
@@ -19,6 +36,12 @@ fi
 
 if ! command -v ffmpeg >/dev/null 2>&1; then
   echo "Warning: ffmpeg not found. Install with: brew install ffmpeg"
+fi
+
+WHISPER_MODEL_FILE="$HOME/models/whisper/${WHISPER_MODEL:-small}.pt"
+if [[ ! -f "$WHISPER_MODEL_FILE" ]]; then
+  echo "Warning: Whisper model not found at $WHISPER_MODEL_FILE."
+  echo "         Transcription won't work until you run: python scripts/download_whisper_model.py"
 fi
 
 port_in_use() {
@@ -67,4 +90,6 @@ fi
 
 echo "Starting Video Segmenter at http://127.0.0.1:$PORT"
 open "http://127.0.0.1:$PORT" 2>/dev/null || true
-exec uvicorn app.main:app --reload --port "$PORT"
+# Short graceful shutdown so --reload is not blocked forever by open SSE
+# progress streams ("Waiting for connections to close").
+exec uvicorn app.main:app --reload --port "$PORT" --timeout-graceful-shutdown 2

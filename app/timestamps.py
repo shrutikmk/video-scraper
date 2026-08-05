@@ -19,6 +19,7 @@ class TimestampError(ValueError):
 class TimeRange:
     start_seconds: float
     end_seconds: float
+    is_full_video: bool = False
 
     @property
     def duration_seconds(self) -> float:
@@ -57,16 +58,38 @@ def format_timestamp(seconds: float) -> str:
 
 
 def parse_range(start: str, end: str, max_duration: float | None = None) -> TimeRange:
-    start_seconds = parse_timestamp(start)
-    end_seconds = parse_timestamp(end)
+    start_raw = start.strip()
+    end_raw = end.strip()
+
+    if not start_raw and not end_raw:
+        # Unknown duration is OK for full-file downloads (yt-dlp grabs the whole media).
+        end = max_duration if max_duration is not None and max_duration > 0 else 0.0
+        return TimeRange(
+            start_seconds=0,
+            end_seconds=end,
+            is_full_video=True,
+        )
+
+    if not start_raw or not end_raw:
+        raise TimestampError(
+            "Provide both start and end, or leave both empty for the full video"
+        )
+
+    start_seconds = parse_timestamp(start_raw)
+    end_seconds = parse_timestamp(end_raw)
 
     if start_seconds >= end_seconds:
         raise TimestampError("Start time must be before end time")
 
-    if max_duration is not None and end_seconds > max_duration:
-        raise TimestampError(
-            f"End time exceeds VOD duration ({format_timestamp(max_duration)})"
-        )
+    if max_duration is not None:
+        if start_seconds >= max_duration:
+            raise TimestampError(
+                f"Start time exceeds VOD duration ({format_timestamp(max_duration)})"
+            )
+        if end_seconds > max_duration:
+            raise TimestampError(
+                f"End time exceeds VOD duration ({format_timestamp(max_duration)})"
+            )
 
     return TimeRange(start_seconds=start_seconds, end_seconds=end_seconds)
 
